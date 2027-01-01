@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initial, step, gamepad, toggle } from "../src/flight.js";
+import { initial, step, gamepad, toggle, heading } from "../src/flight.js";
 
 const idle = { right: 0, forward: 0, turn: 0, up: 0 };
 function run(s, input = {}, frames = 120) {
@@ -53,6 +53,19 @@ test("forward follows heading and brake overrides sticks", () => {
   assert.equal(s.x, x);
   assert.equal(s.vx, 0);
   assert.equal(s.y, 1.5);
+});
+
+test("heading reads 0 to 359 whole degrees in both directions", () => {
+  for (const [turns, degrees] of [
+    [0, 0],
+    [0.25, 90],
+    [-0.25, 270],
+    [1, 0],
+    [-1, 0],
+    [2.5, 180],
+    [-0.0001, 0],
+  ])
+    assert.equal(heading(turns * 2 * Math.PI), degrees);
 });
 
 test("altitude and field limits", () => {

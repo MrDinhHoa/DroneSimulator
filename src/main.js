@@ -16,7 +16,7 @@ import {
   Activity,
   SlidersHorizontal,
 } from "lucide";
-import { initial, step, toggle, brake, gamepad } from "./flight.js";
+import { initial, step, toggle, brake, gamepad, heading } from "./flight.js";
 import { scene } from "./scene.js";
 createIcons({
   icons: {
@@ -208,9 +208,7 @@ function frame(now) {
   $("#alt").textContent = s.y.toFixed(1);
   $("#speed").textContent = Math.hypot(s.vx, s.vy, s.vz).toFixed(1);
   $("#distance").textContent = Math.hypot(s.x, s.z).toFixed(1);
-  $("#yaw").textContent =
-    ((Math.round((s.yaw * 180) / Math.PI) % views.length60) + 360) %
-    views.length60;
+  $("#yaw").textContent = heading(s.yaw);
   $("#state").textContent = s.contact
     ? "Chạm vật cản"
     : {
