@@ -3,7 +3,8 @@ import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-function drone() {
+export function drone() {
+  let stage = 0;
   const body = new T.Group(),
     props = [];
   const shell = 0xf5f3ea,
@@ -15,6 +16,7 @@ function drone() {
       geometry,
       new T.MeshStandardMaterial({ color, roughness: 0.52 }),
     );
+    m.userData.stage = stage;
     m.position.set(x, y, z);
     m.castShadow = m.receiveShadow = true;
     parent.add(m);
@@ -27,14 +29,18 @@ function drone() {
     return part(p, new T.CylinderGeometry(r, r, h, 32), color, x, y, z);
   }
   box(body, black, 0, 0.73, 0, 1.52, 0.65, 2.92, 0.27);
+  stage = 6;
   box(body, shell, 0, 1.07, 0, 1.64, 0.55, 3.08, 0.26);
+  stage = 7;
   box(body, grey, 0, 1.34, 0.28, 1.14, 0.08, 1.95);
   box(body, black, 0, 1.39, 0.28, 1.08, 0.09, 1.88);
   box(body, orange, 0, 1.44, -0.38, 1.08, 0.025, 0.19);
   for (let i = -1.5; i < 2; i++)
     box(body, 0x38efa5, i * 0.13, 1.44, 0.87, 0.07, 0.02, 0.12);
+  stage = 6;
   for (let i = -2; i <= 2; i++)
     box(body, black, i * 0.15, 1.34, -1.04, 0.07, 0.023, 0.33);
+  stage = 5;
   // Gimbal and camera glass
   box(body, grey, 0, 0.54, -1.44, 0.93, 0.78, 0.78, 0.2);
   for (const [z, r, color] of [
@@ -46,9 +52,11 @@ function drone() {
     disc(body, color, 0, 0.55, z, r, 0.1).rotation.x = Math.PI / 2;
   }
   for (const x of [-1, 1]) {
+    stage = 6;
     disc(body, black, x * 0.55, 1.06, -1.5, 0.12, 0.08).rotation.x =
       Math.PI / 2;
     for (const z of [-1, 1]) {
+      stage = 1;
       const arm = new T.Group();
       body.add(arm);
       arm.position.set(0.53 * x, 0.79, 0.72 * z);
@@ -68,8 +76,10 @@ function drone() {
         [0.46, 0.29, 0.09, orange],
         [0.56, 0.24, 0.12, grey],
       ]) {
-        disc(mount, color, 0, y, 0, r, h);
+        stage = y > 0 ? 2 : 1;
+        disc(mount, color, 0, y, 0, r, h).userData.motor = props.length + 1;
       }
+      stage = 8;
       const rotor = new T.Group();
       mount.add(rotor);
       rotor.position.y = 0.68;

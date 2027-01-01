@@ -1,6 +1,9 @@
+import { workshop } from "./workshop.js";
 import {
   createIcons,
   Drone,
+  Wrench,
+  Cable,
   Gamepad2,
   PanelRight,
   Maximize,
@@ -18,6 +21,8 @@ import { scene } from "./scene.js";
 createIcons({
   icons: {
     Drone,
+    Wrench,
+    Cable,
     Gamepad2,
     PanelRight,
     Maximize,
@@ -51,12 +56,36 @@ function setView(n) {
 views.forEach((el, i) => (el.onclick = () => setView(i)));
 setView(1);
 const narrow = matchMedia("(max-width:820px)");
+let mode = "fly",
+  showShop;
 function layout() {
-  $("aside").hidden = narrow.matches;
+  for (const side of document.querySelectorAll("aside"))
+    side.hidden = narrow.matches;
 }
 layout();
 narrow.onchange = layout;
-$("#panel").onclick = () => ($("aside").hidden = !$("aside").hidden);
+$("#panel").onclick = () => {
+  const side = $("main:not([hidden]) aside");
+  side.hidden = !side.hidden;
+};
+const modes = document.querySelectorAll("[data-mode]");
+function changeMode(next) {
+  mode = next;
+  keys.clear();
+  sticks.fill(0);
+  for (const btn of modes)
+    btn.classList.toggle("active", btn.dataset.mode === mode);
+  $("#flight").hidden = mode !== "fly";
+  $("#shop").hidden = mode === "fly";
+  layout();
+  if (mode !== "fly") {
+    showShop ??= workshop();
+    showShop(mode);
+  }
+}
+for (const btn of modes) btn.onclick = () => changeMode(btn.dataset.mode);
+const requested = new URLSearchParams(location.search).get("xem");
+if (["build", "wiring"].includes(requested)) changeMode(requested);
 $("#full").onclick = () =>
   document.fullscreenElement
     ? document.exitFullscreen()
@@ -90,6 +119,7 @@ function guide(n) {
 tabs.forEach((el, i) => (el.onclick = () => guide(i)));
 guide(0);
 onkeydown = (e) => {
+  if (mode !== "fly") return;
   if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
   keys.add(e.code);
   if (e.repeat) return;
@@ -149,6 +179,11 @@ function frame(now) {
       "Xbox 360 · " + (connected ? "Đã kết nối" : "Chưa kết nối");
   }
   const g = pad ? gamepad(pad) : {};
+  if (mode !== "fly") {
+    previous = g;
+    requestAnimationFrame(frame);
+    return;
+  }
   if (document.hasFocus()) {
     if (g.fly && !previous.fly) toggle(s);
     if (g.camera && !previous.camera) setView((view + 1) % views.length);

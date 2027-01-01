@@ -7,6 +7,13 @@
   <header>
     <span class="logo"><i data-lucide="drone"></i></span>
     <h1>Drone <span>3D Studio</span></h1>
+    <div id="modes">
+      <button class="active" data-mode="fly">
+        <i data-lucide="drone"></i>Bay thử
+      </button>
+      <button data-mode="build"><i data-lucide="wrench"></i>Lắp ráp</button>
+      <button data-mode="wiring"><i data-lucide="cable"></i>Đi dây</button>
+    </div>
     <div id="pad">
       <i data-lucide="gamepad-2"></i><span>Xbox 360 · Chưa kết nối</span>
     </div>
@@ -17,7 +24,7 @@
       <i data-lucide="maximize"></i>
     </button>
   </header>
-  <main>
+  <main id="flight">
     <section>
       <nav>
         <button data-view="0"><i data-lucide="box"></i>Tự do</button>
@@ -66,6 +73,39 @@
         </div>
         <div id="guide"></div>
         <p id="help"></p>
+      </article>
+    </aside>
+  </main>
+  <main id="shop" hidden>
+    <section>
+      <nav>
+        <button id="iso">Phối cảnh</button>
+        <button id="topView">Từ trên</button>
+        <label id="spread"
+          >Tách lớp <input type="range" min="0" max="100" value="55"
+        /></label>
+      </nav>
+      <div id="layers" hidden>
+        <label><input type="checkbox" value="1" checked /> Khung</label>
+        <label><input type="checkbox" value="3" checked /> ESC</label>
+        <label><input type="checkbox" value="4" checked /> FC</label>
+        <label><input type="checkbox" value="7" checked /> Pin</label>
+      </div>
+      <div id="bench"><span id="caption"></span></div>
+      <div id="instructions">
+        <b></b>
+        <p></p>
+      </div>
+      <footer>
+        <button id="prev">← Trước</button><span id="count"></span
+        ><button id="next">Tiếp →</button>
+      </footer>
+    </section>
+    <aside>
+      <article>
+        <h2 id="listTitle"></h2>
+        <div id="filters"></div>
+        <div id="parts"></div>
       </article>
     </aside>
   </main>

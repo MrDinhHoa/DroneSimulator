@@ -360,3 +360,210 @@ p {
     padding: 8px 6px;
   }
 }
+[hidden] {
+  display: none !important;
+}
+#modes,
+#filters,
+#spread {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+#modes {
+  background: #f5f4f0;
+  padding: 4px;
+  border-radius: 11px;
+  margin-right: auto;
+}
+#modes button,
+#filters button,
+#parts button {
+  border: 0;
+}
+#modes button:not(.active) {
+  background: transparent;
+}
+#bench {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+#caption {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  border-radius: 20px;
+  padding: 7px 12px;
+  background: #fffe;
+  font-weight: 600;
+  pointer-events: none;
+}
+#spread {
+  margin-left: auto;
+  font-size: 13px;
+}
+#spread input {
+  accent-color: var(--accent);
+  width: clamp(64px, 12vw, 152px);
+}
+#instructions {
+  padding: 14px 20px 0;
+  border-top: 1px solid #eee;
+}
+#instructions p {
+  margin-top: 5px;
+}
+#next {
+  background: var(--accent);
+  color: white;
+}
+#count {
+  min-width: 56px;
+  text-align: center;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#filters {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+#filters button {
+  padding: 7px;
+  font-size: 13px;
+  background: #f5f4f0;
+}
+#filters button.active {
+  background: #ffede2;
+}
+#parts button {
+  width: 100%;
+  justify-content: flex-start;
+  font-size: 13px;
+  text-align: left;
+  min-height: 42px;
+}
+#parts span {
+  width: 14px;
+  height: 6px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+#shop article {
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+#parts {
+  overflow: auto;
+}
+@media (max-width: 1050px) {
+  #pad span {
+    display: none;
+  }
+}
+@media (max-width: 820px) {
+  header {
+    flex-wrap: wrap;
+    height: 104px;
+    align-content: center;
+  }
+  #modes {
+    order: 5;
+    width: 100%;
+    justify-content: center;
+  }
+  #modes button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  main {
+    height: calc(100dvh - 104px);
+  }
+  aside {
+    top: 109px;
+    max-height: calc(100dvh - 116px);
+    z-index: 3;
+  }
+  #instructions {
+    padding: 9px 12px 0;
+  }
+  #shop nav button {
+    padding: 7px 4px;
+    font-size: 12px;
+  }
+  #shop article {
+    max-height: calc(100dvh - 120px);
+  }
+}
+@media (max-height: 540px) and (max-width: 820px) {
+  header {
+    height: 50px;
+    flex-wrap: nowrap;
+  }
+  h1,
+  .logo,
+  #pad {
+    display: none;
+  }
+  #modes {
+    order: 0;
+    width: auto;
+  }
+  #modes button svg {
+    display: none;
+  }
+  main {
+    height: calc(100dvh - 50px);
+  }
+  aside {
+    top: 54px;
+    max-height: calc(100dvh - 60px);
+  }
+  #shop article {
+    max-height: calc(100dvh - 65px);
+  }
+  #shop section {
+    display: grid;
+    grid-template-columns: 1fr 36%;
+    grid-template-rows: auto 1fr auto;
+  }
+  #shop nav {
+    grid-column: 1/-1;
+  }
+  #bench {
+    grid-row: 2/4;
+  }
+  #instructions {
+    overflow: auto;
+  }
+  #shop footer button {
+    padding: 5px;
+    font-size: 12px;
+  }
+}
+#layers {
+  display: flex;
+  gap: 14px;
+  padding: 0 14px 10px;
+  font-size: 13px;
+  accent-color: var(--accent);
+  grid-column: 1/-1;
+}
+#layers label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  gap: 3px;
+}
+@media (max-height: 540px) and (max-width: 820px) {
+  #shop section:has(#layers:not([hidden])) {
+    grid-template-rows: auto auto 1fr auto;
+  }
+  #shop section:has(#layers:not([hidden])) #bench {
+    grid-row: 3/5;
+  }
+}

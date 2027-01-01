@@ -38,3 +38,11 @@ Trên màn hình cảm ứng, dùng hai cần ảo như trên tay cầm. Ở gó
 [Mở Drone 3D Studio](https://mrdinhhoa.github.io/DroneSimulator/)
 
 GitHub Pages dùng thư mục gốc của nhánh `gh-pages`. Mỗi lần đẩy lên `main`, workflow kiểm thử, dựng trang, đồng bộ bản dựng lên `gh-pages` và yêu cầu GitHub Pages xuất bản. Để chạy lại, chọn **Actions → Build và đưa lên web → Run workflow → main**.
+
+## Xưởng 3D
+
+- [Lắp ráp](https://mrdinhhoa.github.io/DroneSimulator/?xem=build) có 9 bước. Bấm Trước, Tiếp hoặc chọn trực tiếp trong danh sách. Kéo Tách lớp để xem vị trí tương đối của từng cụm.
+- [Đi dây](https://mrdinhhoa.github.io/DroneSimulator/?xem=wiring) hiển thị 23 dây gồm 12 dây pha, 4 tín hiệu điều tốc, 4 đường nguồn và 3 dây camera. Bấm vào dây để xem hai đầu, bấm lại để bỏ chọn. Dùng bộ lọc GND để xem đường mát. Có thể ẩn khung, mạch hoặc pin mà vẫn giữ đường dây.
+- Trên điện thoại, dùng nút bảng bên ở đầu trang để mở danh sách. Khi vào xưởng, mô phỏng bay tạm dừng. Chọn Bay thử để tiếp tục.
+
+Sơ đồ minh họa giả định ESC 4 trong 1 có bộ ổn áp 5 V, bộ điều khiển bay FC và camera analog. Thứ tự động cơ, chân nối và màu dây chỉ áp dụng trong mô hình. Đối chiếu tài liệu đúng phiên bản linh kiện trước khi đấu nối thật.
