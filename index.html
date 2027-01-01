@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<script type="module" crossorigin src="./assets/index-WTHEoxAK.js"></script>
+<link rel="stylesheet" crossorigin href="./assets/index-Bvfn5iTZ.css">
+
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Drone 3D Studio</title>
+  <header>
+    <span class="logo"><i data-lucide="drone"></i></span>
+    <h1>Drone <span>3D Studio</span></h1>
+    <div id="pad">
+      <i data-lucide="gamepad-2"></i><span>Xbox 360 · Chưa kết nối</span>
+    </div>
+    <button id="panel" title="Ẩn / hiện bảng bên">
+      <i data-lucide="panel-right"></i>
+    </button>
+    <button id="full" title="Toàn màn hình">
+      <i data-lucide="maximize"></i>
+    </button>
+  </header>
+  <main>
+    <section>
+      <nav>
+        <button data-view="0"><i data-lucide="box"></i>Tự do</button>
+        <button data-view="1"><i data-lucide="video"></i>Sau drone</button>
+        <button data-view="2"><i data-lucide="scan"></i>Trên cao</button>
+        <button id="reset" title="Đặt lại mô phỏng">
+          <i data-lucide="rotate-ccw"></i>
+        </button>
+      </nav>
+      <div id="stage">
+        <div id="state">Sẵn sàng</div>
+        <div id="compass">N<b>↑</b></div>
+        <div id="hint">Kéo để xoay · Cuộn để thu phóng</div>
+        <div id="sticks">
+          <div><b></b></div>
+          <div><b></b></div>
+        </div>
+      </div>
+      <footer>
+        <button id="fly">
+          <i data-lucide="arrow-up-from-line"></i><span>Cất cánh</span
+          ><kbd>A</kbd>
+        </button>
+        <button id="stop">
+          <i data-lucide="octagon-pause"></i>Phanh<kbd>B</kbd>
+        </button>
+      </footer>
+    </section>
+    <aside>
+      <article>
+        <h2><i data-lucide="activity"></i>Thông số bay</h2>
+        <div class="stats">
+          <div><span>Độ cao</span><strong id="alt">0.0</strong> m</div>
+          <div><span>Tốc độ</span><strong id="speed">0.0</strong> m/s</div>
+          <div><span>Hướng bay</span><strong id="yaw">0</strong> °</div>
+          <div>
+            <span>Cách điểm đầu</span><strong id="distance">0.0</strong> m
+          </div>
+        </div>
+      </article>
+      <article>
+        <h2><i data-lucide="sliders-horizontal"></i>Điều khiển</h2>
+        <div class="tabs">
+          <button class="active">Xbox 360</button><button>Bàn phím</button>
+        </div>
+        <div id="guide"></div>
+        <p id="help"></p>
+      </article>
+    </aside>
+  </main>
+</html>
