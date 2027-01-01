@@ -1,5 +1,15 @@
 export function initial() {
-  return { x: 0, y: 0, z: 0, yaw: 0, vx: 0, vy: 0, vz: 0, mode: "ground" };
+  return {
+    x: 0,
+    y: 0,
+    z: 0,
+    yaw: 0,
+    vx: 0,
+    vy: 0,
+    vz: 0,
+    contact: false,
+    mode: "ground",
+  };
 }
 
 function axis(v = 0) {
@@ -37,18 +47,43 @@ export function toggle(s) {
 }
 
 // Metres, seconds. Heading increases clockwise from north (-Z).
-export function step(s, c, dt) {
+// Conservative rotor envelope. Resolve each axis separately to slide along walls.
+function blocked(s, obstacles) {
+  return obstacles.some(
+    ({ min, max }) =>
+      s.x + 0.4 > min.x &&
+      s.x - 0.4 < max.x &&
+      s.z + 0.4 > min.z &&
+      s.z - 0.4 < max.z &&
+      s.y + 0.19 > min.y &&
+      s.y < max.y,
+  );
+}
+export function step(s, c, dt, obstacles = []) {
+  s.contact = false;
   if (c.brake) brake(s);
   if (c.brake || s.mode === "ground") return;
   if (s.mode === "takeoff") {
     s.vy = 1;
+    const old = s.y;
     s.y = Math.min(1.5, s.y + dt);
+    if (blocked(s, obstacles)) {
+      s.y = old;
+      brake(s);
+      s.contact = true;
+    }
     if (s.y === 1.5) brake(s);
     return;
   }
   if (s.mode === "landing") {
     s.vy = -1;
+    const old = s.y;
     s.y = Math.max(0, s.y - dt);
+    if (blocked(s, obstacles)) {
+      s.y = old;
+      brake(s);
+      s.contact = true;
+    }
     if (!s.y) brake(s);
     return;
   }
@@ -65,7 +100,13 @@ export function step(s, c, dt) {
     ["z", -45, 45],
     ["y", 0.1, 20],
   ]) {
+    const old = s[key];
     s[key] += s["v" + key] * dt;
+    if (blocked(s, obstacles)) {
+      s[key] = old;
+      s["v" + key] = 0;
+      s.contact = true;
+    }
     if (s[key] < min || s[key] > max) {
       s[key] = Math.max(min, Math.min(max, s[key]));
       s["v" + key] = 0;

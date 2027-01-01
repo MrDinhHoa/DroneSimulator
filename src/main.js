@@ -32,7 +32,7 @@ createIcons({
   },
 });
 const $ = (q) => document.querySelector(q);
-const render = scene($("#stage"));
+const { render, obstacles } = scene($("#stage"));
 let s = initial(),
   view = 0;
 const keys = new Set();
@@ -43,12 +43,13 @@ function setView(n) {
   views.forEach((el, i) => el.classList.toggle("active", i === n));
   $("#hint").textContent = [
     "Kéo để xoay · Cuộn để thu phóng",
-    "Góc nhìn theo hướng drone",
+    "Sân 90 × 90 m · Cổng rộng 4 m, cao 3 m",
     "Phía trên là hướng Bắc",
+    "FPV · Camera trên drone",
   ][n];
 }
 views.forEach((el, i) => (el.onclick = () => setView(i)));
-setView(0);
+setView(1);
 const narrow = matchMedia("(max-width:820px)");
 function layout() {
   $("aside").hidden = narrow.matches;
@@ -62,7 +63,7 @@ $("#full").onclick = () =>
     : document.documentElement.requestFullscreen();
 $("#reset").onclick = () => {
   s = initial();
-  setView(0);
+  setView(1);
 };
 $("#fly").onclick = () => toggle(s);
 $("#stop").onclick = () => brake(s);
@@ -93,7 +94,7 @@ onkeydown = (e) => {
   keys.add(e.code);
   if (e.repeat) return;
   if (e.code === "KeyF") toggle(s);
-  if (e.code === "KeyC") setView((view + 1) % 3);
+  if (e.code === "KeyC") setView((view + 1) % views.length);
 };
 onkeyup = (e) => keys.delete(e.code);
 document.querySelectorAll("#sticks div").forEach((el, i) => {
@@ -150,7 +151,7 @@ function frame(now) {
   const g = pad ? gamepad(pad) : {};
   if (document.hasFocus()) {
     if (g.fly && !previous.fly) toggle(s);
-    if (g.camera && !previous.camera) setView((view + 1) % 3);
+    if (g.camera && !previous.camera) setView((view + 1) % views.length);
     step(
       s,
       {
@@ -163,6 +164,7 @@ function frame(now) {
         brake: g.brake || key("Space"),
       },
       dt,
+      obstacles,
     );
   }
   previous = g;
@@ -172,13 +174,16 @@ function frame(now) {
   $("#speed").textContent = Math.hypot(s.vx, s.vy, s.vz).toFixed(1);
   $("#distance").textContent = Math.hypot(s.x, s.z).toFixed(1);
   $("#yaw").textContent =
-    ((Math.round((s.yaw * 180) / Math.PI) % 360) + 360) % 360;
-  $("#state").textContent = {
-    ground: "Sẵn sàng",
-    manual: "Đang bay",
-    landing: "Đang hạ cánh",
-    takeoff: "Đang cất cánh",
-  }[s.mode];
+    ((Math.round((s.yaw * 180) / Math.PI) % views.length60) + 360) %
+    views.length60;
+  $("#state").textContent = s.contact
+    ? "Chạm vật cản"
+    : {
+        ground: "Sẵn sàng",
+        manual: "Đang bay",
+        landing: "Đang hạ cánh",
+        takeoff: "Đang cất cánh",
+      }[s.mode];
   $("#fly span").textContent =
     s.mode === "ground"
       ? "Cất cánh"

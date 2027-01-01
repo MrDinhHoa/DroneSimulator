@@ -2,6 +2,10 @@
 
 Trình mô phỏng quadcopter trên trình duyệt, tham khảo giao diện và quy ước lái của [RobotAIMini](https://github.com/MrDinhHoa/RobotAIMini). Mô hình Three.js dùng điều khiển vận tốc có quán tính và giữ độ cao tự động. Giới hạn sân 90 × 90 m, độ cao 20 m, tốc độ ngang 5 m/s. Đây là mô phỏng đơn giản, chưa tính khí động học từng động cơ.
 
+## Sân tập ngoài trời
+
+Một đơn vị trong cảnh tương ứng một mét. Từ góc Sau drone mặc định, nhấn A hoặc F để lên 1,5 m và bay thẳng qua ba cổng rộng 4 m, cao 3 m ở các mốc 10, 20 và 30 m. Nhấn Y hoặc C hai lần để nhìn qua camera FPV. Đường băng rộng 6 m, sân bóng 20 × 40 m, ô tô dài 4,4 m và nhà chứa cao 5–7 m. Vùng va chạm dùng hộp bao đơn giản. Nếu hạ cánh bị chặn, hãy di chuyển ra chỗ trống và thử lại.
+
 ## Chạy trên máy tính
 
 Dùng Node.js 22.12+ hoặc 24, chạy trong thư mục dự án.
@@ -11,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Mở http://localhost:5173 bằng Chrome hoặc Edge có WebGL 2. Khi triển khai lên máy chủ khác, dùng HTTPS để trình duyệt cho phép Gamepad API. Dùng Xbox 360 có dây qua USB hoặc bản không dây qua đầu thu Xbox 360 tương thích. Khi trang đang được chọn, nhấn Y để nhận tay cầm và chuyển sang góc sau drone. Kiểm tra trạng thái kết nối rồi nhấn A.
+Mở http://localhost:5173 bằng Chrome hoặc Edge có WebGL 2. Khi triển khai lên máy chủ khác, dùng HTTPS để trình duyệt cho phép Gamepad API. Dùng Xbox 360 có dây qua USB hoặc bản không dây qua đầu thu Xbox 360 tương thích. Khi trang đang được chọn, nhấn B để nhận tay cầm. Kiểm tra trạng thái kết nối rồi nhấn A.
 
 | Thao tác | Xbox 360 | Bàn phím |
 |---|---|---|

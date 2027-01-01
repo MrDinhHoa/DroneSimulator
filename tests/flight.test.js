@@ -63,3 +63,33 @@ test("altitude and field limits", () => {
   run(s, { up: -1 }, 900);
   assert.equal(s.y, 0.1);
 });
+
+const post = { min: { x: 1, y: 0, z: -4 }, max: { x: 1.2, y: 3, z: -3.8 } };
+const lintel = {
+  min: { x: -1.2, y: 3, z: -4 },
+  max: { x: 1.2, y: 3.2, z: -3.8 },
+};
+test("pass below a gate but stop at its post even at maximum frame time", () => {
+  for (const x of [0, 1]) {
+    const s = airborne();
+    s.x = x;
+    for (let i = 0; i < 20; i++)
+      step(s, { ...idle, forward: 1 }, 0.08, [post, lintel]);
+    if (!x) assert.ok(s.z < -5);
+    else {
+      assert.ok(s.z >= -3.4);
+      assert.equal(s.contact, true);
+      assert.equal(s.vz, 0);
+    }
+  }
+});
+test("landing above a crossbar brakes instead of passing through it", () => {
+  const s = airborne();
+  s.z = -3.9;
+  s.y = 3.21;
+  toggle(s);
+  step(s, idle, 0.05, [lintel]);
+  assert.equal(s.mode, "manual");
+  assert.equal(s.y, 3.21);
+  assert.equal(s.vy, 0);
+});

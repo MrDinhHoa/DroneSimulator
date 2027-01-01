@@ -1,3 +1,4 @@
+import { park } from "./park.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -106,8 +107,8 @@ function drone() {
 export function scene(stage) {
   const world = new T.Scene(),
     camera = new T.PerspectiveCamera(39, 1, 0.015, 180);
-  world.background = new T.Color(0xecebe5);
-  world.fog = new T.FogExp2(0xecebe5, 0.019);
+  world.background = new T.Color(0x99d5fc);
+  world.fog = new T.Fog(0xcde9f6, 32, 140);
   const renderer = new T.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -144,29 +145,13 @@ export function scene(stage) {
   sun.shadow.radius = 4;
   world.add(sun, sun.target);
   const floor = new T.Mesh(
-    new T.PlaneGeometry(240, 240),
+    new T.PlaneGeometry(128, 128),
     new T.MeshStandardMaterial({ color: 0xbcbab4 }),
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   world.add(floor);
-  const tile = document.createElement("canvas");
-  tile.width = tile.height = 512;
-  const lines = tile.getContext("2d");
-  lines.fillStyle = "#ffffff";
-  lines.fillRect(0, 0, 512, 512);
-  lines.strokeStyle = "#e7e6e2";
-  for (let i = 0; i < 4; i++)
-    for (let j = 0; j < 4; j++) lines.strokeRect(i * 128, j * 128, 128, 128);
-  lines.strokeStyle = "#d4d3cf";
-  lines.lineWidth = 2;
-  lines.strokeRect(0, 0, 512, 512);
-  const pattern = new T.CanvasTexture(tile);
-  pattern.wrapS = pattern.wrapT = T.RepeatWrapping;
-  pattern.repeat.set(240, 240);
-  pattern.colorSpace = T.SRGBColorSpace;
-  floor.material.map = pattern;
-  floor.material.color.setHex(0xcecdc8);
+  const obstacles = park(world, floor);
   const art = document.createElement("canvas");
   art.width = art.height = 1024;
   const ctx = art.getContext("2d");
@@ -206,22 +191,18 @@ export function scene(stage) {
   shadow.receiveShadow = true;
   floor.receiveShadow = false;
   world.add(shadow);
-  // Ground markers give scale and a sense of motion away from home.
-  for (let i = -4; i <= 4; i++)
-    for (let j = -4; j <= 4; j++) {
-      if (!i && !j) continue;
-      const marker = pad.clone();
-      marker.position.set(i * 10, 0.002, j * 10);
-      world.add(marker);
-    }
-  const boundary = new T.GridHelper(90, 1, 0xff5500, 0xff5500);
-  boundary.position.y = 0.004;
-  world.add(boundary);
   const { body, props } = drone();
   body.scale.setScalar(0.1);
   world.add(body);
   const offset = new T.Vector3();
-  return (s, view, dt) => {
+  const ray = new T.Ray(),
+    hit = new T.Vector3();
+  function render(s, view, dt) {
+    if (last !== view) {
+      camera.fov = [39, 60, 52, 83][view];
+      camera.updateProjectionMatrix();
+    }
+    body.visible = view !== 3;
     const a = Math.sin(s.yaw),
       b = Math.cos(s.yaw);
     body.position.set(s.x, s.y + 0.003, s.z);
@@ -246,14 +227,39 @@ export function scene(stage) {
         .multiplyScalar(Math.max(1, 1.04 / camera.aspect));
     if (view === 1)
       offset
-        .set(-a * 1.6, 0.65, b * 1.6)
+        .set(-a * 1.45, 0.48, b * 1.45)
         .multiplyScalar(Math.max(1, 0.88 / camera.aspect));
-    if (view === 2) offset.set(0, Math.max(2.5, s.y * 0.45), 0.001);
-    camera.position.copy(orbit.target).add(offset);
-    if (view === 0) orbit.update();
-    else camera.lookAt(orbit.target);
+    if (view === 2) offset.set(0, Math.max(6, s.y * 0.6), 0.001);
+    if (view === 3) {
+      camera.position.copy(orbit.target);
+      camera.rotation.set(
+        -0.075 - (a * s.vx - b * s.vz) * 0.012,
+        -s.yaw,
+        -(b * s.vx + a * s.vz) * 0.03,
+        "YXZ",
+      );
+    } else {
+      if (view === 1 || view === 2) {
+        ray.origin.copy(orbit.target);
+        ray.direction.copy(offset).normalize();
+        for (const box of obstacles) {
+          if (ray.intersectBox(box, hit)) {
+            const distance = hit.distanceTo(ray.origin) - 0.06;
+            if (distance < offset.length())
+              offset.setLength(Math.max(0.04, distance));
+          }
+        }
+        body.visible = offset.length() > 0.45;
+      }
+      camera.position.copy(orbit.target).add(offset);
+      if (view === 0) orbit.update();
+      else if (view === 1)
+        camera.lookAt(orbit.target.x, orbit.target.y + 0.21, orbit.target.z);
+      else camera.lookAt(orbit.target);
+    }
     last = view;
     renderer.render(world, camera);
-    return Math.atan2(offset.x, offset.z);
-  };
+    return view === 3 ? -s.yaw : Math.atan2(offset.x, offset.z);
+  }
+  return { render, obstacles };
 }

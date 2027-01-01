@@ -339,3 +339,24 @@ p {
     gap: 5px;
   }
 }
+#hint {
+  width: fit-content;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #142536bf;
+  color: white;
+  padding: 7px 13px;
+  border-radius: 18px;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  nav button[data-view] svg {
+    display: none;
+  }
+  nav {
+    gap: 1px;
+  }
+  nav button {
+    padding: 8px 6px;
+  }
+}
