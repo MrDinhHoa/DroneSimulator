@@ -1,0 +1,74 @@
+export function initial() {
+  return { x: 0, y: 0, z: 0, yaw: 0, vx: 0, vy: 0, vz: 0, mode: "ground" };
+}
+
+function axis(v = 0) {
+  return (Math.sign(v) * Math.max(0, Math.abs(v) - 0.15)) / 0.85;
+}
+
+export function gamepad(pad) {
+  const [right, back, turn, down] = pad.axes.map(axis);
+  const pressed = (i) => !!pad.buttons[i]?.pressed;
+  return {
+    right,
+    forward: -back,
+    turn,
+    up: -down,
+    fly: pressed(0),
+    brake: pressed(1),
+    camera: pressed(3),
+  };
+}
+
+export function brake(s) {
+  s.mode = s.y ? "manual" : "ground";
+  s.vx = s.vy = s.vz = 0;
+}
+
+export function toggle(s) {
+  const next =
+    s.mode === "ground"
+      ? "takeoff"
+      : s.mode === "landing"
+        ? "manual"
+        : "landing";
+  brake(s);
+  s.mode = next;
+}
+
+// Metres, seconds. Heading increases clockwise from north (-Z).
+export function step(s, c, dt) {
+  if (c.brake) brake(s);
+  if (c.brake || s.mode === "ground") return;
+  if (s.mode === "takeoff") {
+    s.vy = 1;
+    s.y = Math.min(1.5, s.y + dt);
+    if (s.y === 1.5) brake(s);
+    return;
+  }
+  if (s.mode === "landing") {
+    s.vy = -1;
+    s.y = Math.max(0, s.y - dt);
+    if (!s.y) brake(s);
+    return;
+  }
+  s.yaw += c.turn * 2 * dt;
+  const a = Math.sin(s.yaw),
+    b = Math.cos(s.yaw);
+  const speed = 5 / Math.max(1, Math.hypot(c.forward, c.right));
+  const gain = 1 - Math.exp(-5 * dt);
+  s.vx += gain * (speed * (c.right * b + c.forward * a) - s.vx);
+  s.vz += gain * (speed * (c.right * a - c.forward * b) - s.vz);
+  s.vy += gain * (c.up * 2 - s.vy);
+  for (const [key, min, max] of [
+    ["x", -45, 45],
+    ["z", -45, 45],
+    ["y", 0.1, 20],
+  ]) {
+    s[key] += s["v" + key] * dt;
+    if (s[key] < min || s[key] > max) {
+      s[key] = Math.max(min, Math.min(max, s[key]));
+      s["v" + key] = 0;
+    }
+  }
+}
