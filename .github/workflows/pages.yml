@@ -24,24 +24,42 @@ jobs:
       - run: npm test
       - run: npm run build
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-artifact@v4
         with:
+          name: site
           path: dist
 
-  deploy:
+  publish:
     needs: build
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: write
       pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
+    concurrency: publish-pages
     steps:
-      - id: deploy
-        uses: actions/deploy-pages@v5
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@v5
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+      - name: Cập nhật nhánh gh-pages
+        run: |
+          rsync -a --delete --exclude=.git --exclude=.nojekyll "$RUNNER_TEMP/site/" ./
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+      # Pushes with GITHUB_TOKEN don't trigger a Pages build on their own.
+      - name: Yêu cầu GitHub Pages xuất bản
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Kiểm tra trang công khai
+        run: curl -fsSL --retry 4 https://mrdinhhoa.github.io/DroneSimulator/ | grep -F 'Drone 3D Studio'

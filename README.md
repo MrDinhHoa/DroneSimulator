@@ -31,6 +31,6 @@ Trên màn hình cảm ứng, dùng hai cần ảo như trên tay cầm. Ở gó
 
 ## GitHub Pages
 
-Địa chỉ dự kiến sau khi xuất bản là https://mrdinhhoa.github.io/DroneSimulator/.
+[Mở Drone 3D Studio](https://mrdinhhoa.github.io/DroneSimulator/)
 
-Trong **Settings → Pages → Build and deployment**, chọn **GitHub Actions**. Mỗi lần đẩy lên `main`, workflow `.github/workflows/pages.yml` sẽ cài thư viện, chạy kiểm thử, dựng trang và triển khai thư mục `dist`. Để chạy lại sau khi bật Pages, vào **Actions → Build và đưa lên web → Run workflow** và chọn `main`.
+GitHub Pages dùng thư mục gốc của nhánh `gh-pages`. Mỗi lần đẩy lên `main`, workflow kiểm thử, dựng trang, đồng bộ bản dựng lên `gh-pages` và yêu cầu GitHub Pages xuất bản. Để chạy lại, chọn **Actions → Build và đưa lên web → Run workflow → main**.
