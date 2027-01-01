@@ -30,6 +30,11 @@ export function gamepad(pad) {
   };
 }
 
+// Whole degrees clockwise from north, 0 to 359.
+export function heading(yaw) {
+  return ((Math.round((yaw * 180) / Math.PI) % 360) + 360) % 360;
+}
+
 export function brake(s) {
   s.mode = s.y ? "manual" : "ground";
   s.vx = s.vy = s.vz = 0;
